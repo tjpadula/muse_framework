@@ -71,6 +71,11 @@ bool FontFaceXT::load(const FaceKey& key, const FontData& fontData, bool isSymbo
         return false;
     }
 
+    if (fontData.faceIndex != 0) {
+        LOGE() << "unsupported face index for FTX: " << key.dataKey.family().id() << ", faceIndex: " << fontData.faceIndex;
+        return false;
+    }
+
     m_fileBuffer = std::make_unique<muse::io::Buffer>(muse::ByteArray(fontData.data));
     m_fileBuffer->open(muse::io::IODevice::ReadOnly);
 
@@ -348,9 +353,15 @@ std::vector<ShapedGlyph> FontFaceXT::glyphs(const char32_t* text, int text_lengt
         result.push_back({ idx, 0, static_cast<uint32_t>(i) });
     }
 
-    if (!m_isSymbolMode) {
-        applyLigatures(result, m_ligatures);
+    if (m_isSymbolMode) {
+        for (ShapedGlyph& glyph : result) {
+            glyph.x_advance = glyphAdvance(glyph.idx);
+        }
+
+        return result;
     }
+
+    applyLigatures(result, m_ligatures);
 
     muse::remove_if(result, [](const ShapedGlyph& glyph) { return glyph.idx == 0; });
 
