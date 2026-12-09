@@ -37,12 +37,9 @@
 #include "iinteractiveprovider.h"
 #include "iinteractiveuriregister.h"
 
-#include "muse_framework_config.h"
-#ifdef MUSE_MODULE_SHORTCUTS_V2
 #include "shortcuts_v2/ishortcutscontroller.h"
-#else
-#include "shortcuts/ishortcutsregister.h"
-#endif
+
+#include "muse_framework_config.h"
 
 namespace muse::interactive {
 class Interactive : public QObject, public IInteractive, public IInteractiveProvider, public Contextable, public async::Asyncable
@@ -51,11 +48,7 @@ class Interactive : public QObject, public IInteractive, public IInteractiveProv
 
     GlobalInject<ui::IUiConfiguration> uiConfiguration;
     GlobalInject<interactive::IInteractiveUriRegister> uriRegister;
-#ifdef MUSE_MODULE_SHORTCUTS_V2
     ContextInject<shortcuts::IShortcutsController> shortcutsController = { this };
-#else
-    ContextInject<shortcuts::IShortcutsRegister> shortcutsRegister = { this };
-#endif
     ContextInject<ui::IMainWindow> mainWindow = { this };
 
 public:
@@ -137,6 +130,7 @@ public:
     //! =================================
     //! NOTE Please don't use this
     //! =================================
+#ifdef MUSE_MODULE_INTERACTIVE_SYNC_SUPPORTED
     [[deprecated("Use question() instead")]]
     Result questionSync(const std::string& contentTitle, const Text& text, const ButtonDatas& buttons, int defBtn = int(Button::NoButton),
                         const Options& options = {}, const std::string& dialogTitle = "") override;
@@ -177,6 +171,7 @@ public:
 
     [[deprecated("Use closeAllDialogs() instead")]]
     Ret closeAllDialogsSync() override;
+#endif
 
 private:
     struct OpenData {
@@ -233,8 +228,10 @@ private:
                                                            const ButtonDatas& buttons, int defBtn, const Options& options,
                                                            const std::string& dialogTitle);
 
+#ifdef MUSE_MODULE_INTERACTIVE_SYNC_SUPPORTED
     IInteractive::Result openStandardSync(const std::string& type, const std::string& contentTitle, const Text& text,
                                           const ButtonDatas& buttons, int defBtn, const Options& options, const std::string& dialogTitle);
+#endif
 
     ObjectInfo m_openingObject;
 

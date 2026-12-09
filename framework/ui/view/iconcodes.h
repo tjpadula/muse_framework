@@ -22,8 +22,13 @@
 
 #pragma once
 
+#ifndef NO_QT_SUPPORT
 #include <QObject>
 #include <QMetaEnum>
+#else
+#define Q_NAMESPACE
+#define Q_ENUM_NS(x)
+#endif
 
 #ifdef WARNING
 #undef WARNING
@@ -562,6 +567,9 @@ enum class Code : char16_t {
     ERROR_FILLED = 0xF4C6,
     WARNING_FILLED = 0xF4C8,
 
+    ARROW_TURN_DOWN = 0xF4C9,
+    ARROW_TURN_UP = 0xF4CA,
+
     INFO_FILLED = 0xF4CC,
 
     TRACKS_COLLAPSE = 0xF4CD,
@@ -601,6 +609,7 @@ enum class Code : char16_t {
 
 Q_ENUM_NS(Code)
 
+#ifndef NO_QT_SUPPORT
 inline Code fromString(const char* key)
 {
     bool ok = false;
@@ -608,10 +617,15 @@ inline Code fromString(const char* key)
     int val = me.keyToValue(key, &ok);
     return ok ? static_cast<Code>(val) : Code::NONE;
 }
+
+#endif
 }
 
+#ifndef NO_QT_SUPPORT
 inline QChar iconCodeToChar(IconCode::Code code)
 {
     return QChar(static_cast<char16_t>(code));
 }
+
+#endif
 }

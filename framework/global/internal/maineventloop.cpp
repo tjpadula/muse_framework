@@ -5,7 +5,7 @@
  * MuseScore Studio
  * Music Composition & Notation
  *
- * Copyright (C) 2021 MuseScore Limited and others
+ * Copyright (C) 2026 MuseScore Limited and others
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 3 as
@@ -20,27 +20,36 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#pragma once
+#include "maineventloop.h"
 
-#include <QObject>
-#include <qqmlintegration.h>
+using namespace muse;
 
-#include "../../shortcutsinstancemodel.h"
+// heuristic value
+static const int ONE_EVENT_LOOP_INTERVAL_MS = 16;
 
-namespace muse::shortcuts {
-class MacOSShortcutsInstanceModel : public ShortcutsInstanceModel
+MainEventLoop::MainEventLoop()
 {
-    Q_OBJECT
+    m_timer.setInterval(ONE_EVENT_LOOP_INTERVAL_MS);
+    m_timer.setSingleShot(true);
+    QObject::connect(&m_timer, &QTimer::timeout, [this]() {
+        if (m_callback) {
+            m_callback();
+        }
+        m_timer.start();
+    });
+}
 
-    QML_NAMED_ELEMENT(ShortcutsInstanceModel)
+void MainEventLoop::setCallback(std::function<void()> callback)
+{
+    m_callback = callback;
+}
 
-public:
-    explicit MacOSShortcutsInstanceModel(QObject* parent = nullptr);
+void MainEventLoop::start()
+{
+    m_timer.start();
+}
 
-private:
-    void doLoadShortcuts() override;
-    void doActivate(const QString& seq) override;
-
-    QHash<QString, QString> m_macSequenceMap;
-};
+void MainEventLoop::stop()
+{
+    m_timer.stop();
 }

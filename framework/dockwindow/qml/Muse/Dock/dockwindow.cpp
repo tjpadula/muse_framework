@@ -615,7 +615,7 @@ bool DockWindow::restoreLayout(const QByteArray& layout, bool restoreRelativeToM
     TRACEFUNC;
 
     auto option = restoreRelativeToMainWindow ? KDDockWidgets::RestoreOption_RelativeToMainWindow
-                  : KDDockWidgets::RestoreOption_None;
+                  : KDDockWidgets::RestoreOption_SkipMainWindowVisibility;
 
     KDDockWidgets::LayoutSaver layoutSaver(iocContext()->id, option);
     return layoutSaver.restoreLayout(layout);
