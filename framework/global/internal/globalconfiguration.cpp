@@ -210,6 +210,11 @@ io::path_t GlobalConfiguration::userDataPath() const
 #endif
 }
 
+io::path_t GlobalConfiguration::userDataDir() const
+{
+    return m_userDataDir;
+}
+
 io::path_t GlobalConfiguration::homePath() const
 {
     static io::path_t p = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
