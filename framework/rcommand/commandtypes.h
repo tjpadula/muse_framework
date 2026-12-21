@@ -21,6 +21,7 @@
 
 #include <initializer_list>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 
@@ -126,7 +127,8 @@ enum class DataType {
     String,
     Enum,
     List,
-    Map
+    Map,
+    Object
 };
 
 enum class Presence {
@@ -138,6 +140,8 @@ struct UiHints {
     int order = 0;
 };
 
+struct ArgsSchema;
+
 struct Arg {
     TranslatableString label;
     TranslatableString description;
@@ -147,6 +151,9 @@ struct Arg {
     std::optional<Val> min;
     std::optional<Val> max;
     UiHints uiHints;
+    //! NOTE Fields of a `DataType::Object`. Empty for every other type, including `Map`.
+    //! A shared pointer, because `Arg` and `ArgsSchema` contain each other.
+    std::shared_ptr<ArgsSchema> object;
 
     Arg() = default;
 
@@ -273,18 +280,18 @@ struct CommandInfo
 };
 
 struct CommandState {
-    bool enabled = false;
+    Ret ret;
     bool checked = false;
 
     CommandState() = default;
-    CommandState(bool enabled, bool checked)
-        : enabled(enabled), checked(checked) {}
-    CommandState(bool enabled)
-        : enabled(enabled), checked(false) {}
+    CommandState(const Ret& ret, bool checked = false)
+        : ret(ret), checked(checked) {}
+
+    bool enabled() const { return ret.success(); }
 
     bool operator==(const CommandState& other) const
     {
-        return enabled == other.enabled && checked == other.checked;
+        return ret == other.ret && checked == other.checked;
     }
 
     bool operator!=(const CommandState& other) const
